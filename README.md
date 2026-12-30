@@ -66,15 +66,16 @@ One step with fire in it, from 40 steps in a row until the graphics card is done
 | | 143 x 80 cells | 256 x 144 cells | 366 x 206 cells |
 |---|---:|---:|---:|
 | Mac mini, Apple M1 | 1.4 ms | 1.5 ms | 1.6 ms |
-| Windows PC, Intel HD 630 (built into a processor of 2017) | 1.0 ms | 2.5 ms | 5.2 ms |
+| Windows PC, Intel HD 630 (built into a processor of 2017) | 1.1 ms | 2.5 ms | 4.9 ms |
 | iPhone 13 | 1.9 ms | 1.9 ms | 2.0 ms |
 | Pixel 9 | 1.4 ms | 1.7 ms | 2.2 ms |
 
 On the Mac mini and the phones more cells cost little: the graphics card works while GML prepares the next step, and GML is the slower of the two there.
 
-`fluids_sense`, for `fluids_get`: 0.3 ms on the Mac mini, 0.9 ms on the Windows PC, 0.7 ms on the iPhone and 0.8 ms on the Pixel. `fluids_draw` is one more picture.
+`fluids_sense`, for `fluids_get`: 0.3 ms on the Mac mini, 0.6 ms on the Windows PC, 0.7 ms on the iPhone and 0.8 ms on the Pixel. `fluids_draw` is one more picture.
 
 - The phones were measured in one short test. A phone that gets warm is slower. For older ones start with `{ cell: height / 80, fine: 2, passes: 12 }`, and look.
+- Speed in a browser was not measured: the browser tests drew in software. Without a graphics card a browser is far too slow for this.
 - Games compiled with YYC were not measured. They run GML faster.
 
 ## Results of the tests
