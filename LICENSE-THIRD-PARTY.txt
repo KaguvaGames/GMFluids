@@ -1,0 +1,14 @@
+Other people's work in this repository.
+
+Nothing of it is in the scripts and shaders of GMFluids that you copy into your game (GMFluids,
+GMFluids_draw, GMFluids_liquid and the shaders shd_fluids_...): your game needs only the line of the LICENSE file.
+
+Only the demo uses:
+
+1. Noto Sans, https://github.com/notofonts/latin-greek-cyrillic
+   Copyright 2022 The Noto Project Authors. SIL Open Font License, Version 1.1: tools/assets/OFL.txt
+   The demo's texts are drawn with it (font fnt_demo, tools/assets/notosans-regular.ttf).
+
+The method is Jos Stam's ("Stable Fluids", 1999, and "Real-Time Fluid Dynamics for Games", 2003), with whirls kept alive after
+R. Fedkiw, J. Stam and H. W. Jensen (2001). All code here was written for GMFluids. PavelDoGreat's WebGL-Fluid-Simulation
+(MIT licence) showed how well this works in a browser; no code of it is used.

@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_fluids_turn",
+  "name":"shd_fluids_turn",
+  "parent":{"name":"GMFluids","path":"folders/GMFluids.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

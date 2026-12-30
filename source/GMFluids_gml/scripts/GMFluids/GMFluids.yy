@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMFluids",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMFluids",
+  "parent":{"name":"GMFluids","path":"folders/GMFluids.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

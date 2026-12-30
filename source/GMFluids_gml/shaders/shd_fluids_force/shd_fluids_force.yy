@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_fluids_force",
+  "name":"shd_fluids_force",
+  "parent":{"name":"GMFluids","path":"folders/GMFluids.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}
