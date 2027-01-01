@@ -1,6 +1,7 @@
 // The demo's frame: a menu, one page at a time, its buttons, and what the unattended runs need. The pages are in the other scr_demo scripts.
 //   GMFLUIDS_AUTOTEST=1   the self-test, then a picture of every page. Also the argument -autotest, or ?autotest=1 in a browser
-//   GMFLUIDS_SHOW=<page>  a film of that page: 30 pictures for each second in the folder "gmfluids_show" (GMFLUIDS_QUICK=1: only a few)
+//   GMFLUIDS_SHOW=<page>  a film of that page: 60 pictures for each second in the folder "gmfluids_show". <page>:<from>:<to>:<take>:<number of the first picture> films a part of it, in seconds (so several games can share the work); a take is another
+//                         camera or story of the same page. GMFLUIDS_QUICK=<n>: only every n-th picture, half the size
 //   GMFLUIDS_PAGE=<page>  opens that page, not the menu
 
 #macro DEMO_W 1280
@@ -30,12 +31,13 @@ function demo_switch(name) {
 function demo_begin() {
     var D = {
         page: undefined, name: "", pages: demo_pages(), buttons: [], sliders: [], mx: 0, my: 0, pressed: false, held: false, released: false, grabbed: -1, over_ui: false,
-        testing: demo_switch("autotest") != "", film: demo_switch("show"), quick: demo_switch("quick") != "", frames: 0, seconds: 0, ms: 16.7, dt: 0, quiet: false, shots: -1, shot_wait: 0, flat_view: undefined, flat_projection: undefined
+        testing: demo_switch("autotest") != "", film: demo_switch("show"), film_from: 0, film_to: 0, film_first: 0, take: 0, quick: demo_switch("quick"), frames: 0, seconds: 0, ms: 16.7, dt: 0, quiet: false, shots: -1, shot_wait: 0, flat_view: undefined, flat_projection: undefined
     };
     global.demo = D;
-    if (D.testing && os_browser == browser_not_a_browser) exception_unhandled_handler(function(e) {
+    if ((D.testing || D.film != "") && os_browser == browser_not_a_browser) exception_unhandled_handler(function(e) {
         // write it down and stop, instead of a window that waits for somebody
-        test_log("RESULT=FAIL " + e.longMessage);
+        if (global.demo.testing) test_log("RESULT=FAIL " + e.longMessage);
+        else show_debug_message("ERROR " + e.longMessage);
         return 1;
     });
     if (os_browser == browser_not_a_browser && os_type != os_android && os_type != os_ios) window_set_size(DEMO_W, DEMO_H);
@@ -43,7 +45,14 @@ function demo_begin() {
     draw_set_font(fnt_demo);
     gpu_set_tex_filter(true);
     if (D.film != "") {
-        surface_resize(application_surface, 1920, 1080);
+        // four dots for each dot of the film
+        surface_resize(application_surface, D.quick == "" ? 3840 : 1920, D.quick == "" ? 2160 : 1080);
+        var parts = string_split(D.film, ":"), n = array_length(parts);
+        D.film = parts[0];
+        if (n > 1) D.film_from = real(parts[1]);
+        if (n > 2) D.film_to = real(parts[2]);
+        if (n > 3) D.take = real(parts[3]);
+        if (n > 4) D.film_first = real(parts[4]);
         demo_open(D.film);
     }
     else if (D.testing) test_begin();
@@ -70,7 +79,7 @@ function demo_open(name) {
         return;
     }
     for (i = 0; i < array_length(D.pages); i++) {
-        demo_button(640 - 250, 190 + i * 62, 500, D.pages[i].title, method({ page: D.pages[i].name }, function() { demo_open(page); }));
+        demo_button(i mod 2 == 0 ? 640 - 470 : 640 + 10, 210 + (i div 2) * 72, 460, D.pages[i].title, method({ page: D.pages[i].name }, function() { demo_open(page); }));
     }
 }
 
@@ -144,16 +153,34 @@ function demo_draw() {
     else draw_clear(#10202c);
     D.frames++;
     if (D.film != "") {
-        var every = D.quick ? 90 : 2;
+        var every = D.quick == "" ? 1 : max(2, real(D.quick)), first = round(D.film_from * 60) + 1, last = round((D.film_to > 0 ? D.film_to : D.page.film_seconds) * 60);
         if (D.page.film_captions) {
             demo_flat();
             D.page.gui();
         }
-        if (D.frames mod every == 0) surface_save(application_surface, "gmfluids_show/" + string_replace_all(string_format(D.frames div 2 - 1, 4, 0), " ", "0") + ".png");
-        if (D.frames >= D.page.film_seconds * 60) game_end();
+        if (D.frames >= first && (D.frames - first) mod every == 0) demo_film_picture(D.film_first + (D.frames - first) div every, every == 1 ? 1920 : 960);
+        if (D.frames >= last) game_end();
         return;
     }
     if (D.testing) test_draw();
+}
+
+/// One picture of a film, made smaller: that smooths its edges.
+function demo_film_picture(number, w) {
+    var big = application_surface, s, k = 2;
+    gpu_push_state();
+    gpu_set_ztestenable(false); gpu_set_cullmode(cull_noculling); gpu_set_blendenable(false); gpu_set_tex_filter(true);
+    for (k = 1920; k >= w; k = k div 2) {
+        s = surface_create(k, k * 9 div 16);
+        surface_set_target(s);
+        draw_surface_stretched(big, 0, 0, k, k * 9 div 16);
+        surface_reset_target();
+        if (big != application_surface) surface_free(big);
+        big = s;
+    }
+    gpu_pop_state();
+    surface_save(big, "gmfluids_show/" + string_replace_all(string_format(number, 4, 0), " ", "0") + ".png");
+    surface_free(big);
 }
 
 /// Back to flat drawing, x 0 to DEMO_W and y 0 to DEMO_H, on the picture.

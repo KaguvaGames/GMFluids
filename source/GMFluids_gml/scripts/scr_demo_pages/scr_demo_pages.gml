@@ -1,48 +1,63 @@
 // The examples: one for each thing the extension does.
 
-/// Drops of ink, words of ink, and a hand that stirs.
-function PageInk() : DemoPage() constructor {
+/// Ink that falls into clear water, words of ink, and a hand that stirs.
+function PageInk() : DemoScene() constructor {
     film_seconds = 12; shot_frames = 260;
-    fluid = fluids_create(0, 0, DEMO_W, DEMO_H, { cell: 5, open: [] });
+    fluid = fluids_create(0, 0, DEMO_W, DEMO_H, { cell: 4, fine: 4, open: [] });
     fluids_preset(fluid, "ink");
-    fluid.weight = 22;
-    colours = [ #1838b0, #c81848, #e88810, #108878, #702890 ];
-    t = 0; next = 0; count = 0; lx = 0; ly = 0; was = false;
-    static drop = function(x, y) {
-        fluids_burst(fluid, x, y, 30 + (count * 17) mod 34, { colour: colours[count mod 5], amount: 1, vy: 260, vx: 0, push: 0.9 });
-        count++;
-    };
+    with (fluid) { weight = 34; swirl = 2.5; calm = 0.88; fade_seconds = 14; solid = 0.85; shade = 0.07; light_direction = 115; light_colour = #ffffff; dark_colour = #8890b8; }
+    colours = [ #f01868, #1858f0, #ffb000, #08b098, #8828e0, #ff5018 ];
+    next = 0; count = 0; lx = 0; ly = 0; was = false; pours = [];
     demo_button(1000, 660, 260, "Write something", method(self, function() {
         var words = ["INK", "Hello", "GMFluids"];
         text = words[count mod 3];
-        fluids_paint(fluid, method(self, function() { draw_set_halign(fa_center); draw_set_valign(fa_middle); draw_set_font(fnt_demo); draw_text_transformed_colour(640, 330, text, 6, 6, 0, #1838b0, #702890, #c81848, #1838b0, 1); draw_set_halign(fa_left); draw_set_valign(fa_top); }));
+        fluids_paint(fluid, method(self, function() { draw_set_halign(fa_center); draw_set_valign(fa_middle); draw_set_font(fnt_demo); draw_text_transformed_colour(640, 330, text, 6, 6, 0, #1858f0, #8828e0, #f01868, #1858f0, 1); draw_set_halign(fa_left); draw_set_valign(fa_top); }));
         count++;
     }));
-    demo_button(780, 660, 200, "Clear water", method(self, function() { fluids_clear(fluid); }));
+    demo_button(780, 660, 200, "Clear water", method(self, function() { fluids_clear(fluid); pours = []; }));
     static step = function(dt) {
-        var D = global.demo;
+        var D = global.demo, i, p, k;
         t += dt;
         if (D.held && !D.over_ui) {
             if (was) {
                 fluids_push(fluid, D.mx, D.my, 34, (D.mx - lx) / max(dt, 0.001), (D.my - ly) / max(dt, 0.001));
-                fluids_add(fluid, D.mx, D.my, 14, { colour: colours[count mod 5], amount: 0.6 });
+                fluids_add(fluid, D.mx, D.my, 14, { colour: colours[count mod 6], amount: 0.6 });
             }
             else { count++; }
             was = true; next = t + 3;
         }
         else {
             was = false;
-            if (t > next) { drop(150 + (count * 397) mod 980, 60 + (count * 53) mod 90); next = t + 0.36; }
+            if (t > next) { array_push(pours, { x: 130 + (count * 397) mod 1020, left: 1.7, all_: 1.7, colour: colours[count mod 6], r: 15 + (count * 7) mod 12 }); count++; next = t + 0.62; }
         }
         lx = D.mx; ly = D.my;
+        for (i = array_length(pours) - 1; i >= 0; i--) {
+            p = pours[i];
+            p.left -= dt;
+            k = clamp(p.left / 0.5, 0, 1) * clamp((p.all_ - p.left) / 0.15, 0, 1);
+            // the stream trembles a little: that makes it curl
+            fluids_add(fluid, p.x + 5 * dsin(t * 420 + p.x), 14, p.r * (0.6 + 0.4 * k), { colour: p.colour, amount: 0.95 * k, vx: 30 * dsin(t * 530 + p.x * 3), vy: 400 * k, push: 0.55 });
+            if (p.left <= 0) array_delete(pours, i, 1);
+        }
         fluids_update(fluid, dt);
     };
     static draw = function() {
-        demo_shade(0, 0, DEMO_W, DEMO_H, #f4f6f2, #c4d8dc);
+        var S = shd_demo_pond;
+        begin_view(false);
+        gpu_set_blendenable(false);
+        shader_set(S);
+        shader_set_uniform_f(shader_get_uniform(S, "u_light"), 0.99, 0.99, 0.98);
+        shader_set_uniform_f(shader_get_uniform(S, "u_dark"), 0.66, 0.78, 0.88);
+        shader_set_uniform_f(shader_get_uniform(S, "u_how"), t, 0, 0.5, 0.30);
+        draw_primitive_begin(pr_trianglestrip);
+        draw_vertex_texture(0, 0, 0, 0); draw_vertex_texture(DEMO_W, 0, 1, 0); draw_vertex_texture(0, DEMO_H, 0, 1); draw_vertex_texture(DEMO_W, DEMO_H, 1, 1);
+        draw_primitive_end();
+        shader_reset();
         fluids_draw(fluid);
+        end_view(0.06, 0.95, 1.12, 0.35);
     };
-    static gui = function() { demo_text(210, 24, "Drag to stir and to pour", 17, #203040); };
-    static clean = function() { fluids_destroy(fluid); };
+    static gui = function() { demo_text(210, 24, "Drag to stir and to pour", 17, #ffffff); };
+    static clean = function() { free_all(undefined, []); fluids_destroy(fluid); };
 }
 
 /// Somebody runs and jumps through fog; a chimney smokes. Walls are drawn into the fluid as they are drawn on the screen.

@@ -75,7 +75,7 @@ On the Mac mini and the phones more cells cost little: the graphics card works w
 `fluids_sense`, for `fluids_get`: 0.3 ms on the Mac mini, 0.6 ms on the Windows PC, 0.7 ms on the iPhone and 0.8 ms on the Pixel. `fluids_draw` is one more picture.
 
 - The phones were measured in one short test. A phone that gets warm is slower. For older ones start with `{ cell: height / 80, fine: 2, passes: 12 }`, and look.
-- Speed in a browser was not measured: the browser tests drew in software. Without a graphics card a browser is far too slow for this.
+- In a browser (Edge on a laptop with an Intel Iris Xe that was busy with other work, so only roughly): 2.9, 3.6 and 6 ms for the three sizes. GML is much slower there: the demo's pages with many flames or fish ran at 8 to 26 pictures a second. Without a graphics card a browser is far too slow for this.
 - Games compiled with YYC were not measured. They run GML faster.
 
 ## Results of the tests
@@ -84,10 +84,10 @@ The demo tests itself: wrong input, still air stays exactly still, what flows in
 
 | Where | Result |
 |---|---|
-| Windows PC, Intel HD 630 | 178 of 178 checks pass |
-| macOS, Mac mini M1 | 178 of 178 checks pass |
-| Linux, Ubuntu 24.04 in a virtual machine | 178 of 178 checks pass |
-| HTML5, Microsoft Edge without a graphics card (drawn in software) | 178 of 178 checks pass |
+| Windows PC, Intel HD 630 | 182 of 182 checks pass |
+| macOS, Mac mini M1 | 182 of 182 checks pass |
+| Linux, Ubuntu 24.04 in a virtual machine | 182 of 182 checks pass |
+| HTML5, Microsoft Edge on a laptop, Intel Iris Xe | 182 of 182 checks pass |
 | Android 15 emulator, arm64 | 178 of 178 checks pass |
 | iOS simulator | 178 of 178 checks pass |
 | Pixel 9, a real phone | 178 of 178 checks pass |
@@ -99,7 +99,7 @@ The demo tests itself: wrong input, still air stays exactly still, what flows in
 
 Copy these into your project: the scripts `GMFluids`, `GMFluids_draw` and `GMFluids_liquid`, and all shaders whose names start with `shd_fluids_` (13). GameMaker 2024.14.
 
-The demo is [source/GMFluids_gml/GMFluids.yyp](source/GMFluids_gml/GMFluids.yyp).
+The demo is [source/GMFluids_gml/GMFluids.yyp](source/GMFluids_gml/GMFluids.yyp). Among its pages: a dragon's fire against a shield, koi that stir a pond, a car in a wind tunnel, a blaze that water puts out, and a tower of glasses.
 
 ## Limits
 

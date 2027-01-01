@@ -14,7 +14,8 @@ function demo_place(px, pz, angle, size = 1, py = 0, wide = 1) {
     return [c, 0, s, 0, 0, size * wide, 0, 0, -s, 0, c, 0, px, py, pz, 1];
 }
 
-function demo_hall_parts() {
+/// few: only the hall, for the page that burns in it
+function demo_hall_parts(few = false) {
     var P = {};
     P.hall = demo_model(function(b) {
         // back wall, floor, columns
@@ -28,6 +29,7 @@ function demo_hall_parts() {
         // banners
         for (i = -1; i <= 1; i += 2) demo_patch(b, 6, 10, method({ i: i }, function(u, v) { return [i * 6.8 - 0.6 + u * 1.2, -4.05 + 0.08 * dsin(u * 500 + v * 200), 8.4 - v * (3.2 + 0.5 * (1 - abs(u - 0.5) * 2))]; }), function(u, v) { return abs(u - 0.5) < 0.12 || abs(v - 0.3) < 0.05 ? #d8a838 : #8c1c28; }, 0);
     });
+    if (few) return P;
     // a stone that has fallen from the roof: fire goes round it
     P.stone = demo_model(function(b) {
         demo_pole(b, 0, -1.1, 0.42, 0, 1.1, 0.42, 0.52, 0.52, #8c8478, 7, 0, 30);

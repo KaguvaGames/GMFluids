@@ -5,6 +5,10 @@
 function demo_pages() {
     return [
         { name: "dragon", title: "The dragon", make: function() { return new PageDragon(); } },
+        { name: "tunnel", title: "A car in the wind tunnel", make: function() { return new PageTunnel(); } },
+        { name: "blaze", title: "Fire that spreads, and water", make: function() { return new PageBlaze(); } },
+        { name: "tower", title: "A tower of glasses", make: function() { return new PageTower(); } },
+        { name: "koi", title: "Koi made of ink", make: function() { return new PageKoi(); } },
         { name: "ink", title: "Ink in water", make: function() { return new PageInk(); } },
         { name: "fog", title: "A player in the fog", make: function() { return new PageFog(); } },
         { name: "torches", title: "Torches, wind and explosions", make: function() { return new PageTorches(); } },

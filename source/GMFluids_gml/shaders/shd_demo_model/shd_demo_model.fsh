@@ -1,4 +1,4 @@
-// The hall and those in it. Kinds: 0 painted, 2 scales, 3 gives light, 6 steel, 7 stone, 8 the back wall, 9 the floor. The light comes from the fluid's picture, blurred.
+// The hall and those in it. Kinds: 0 painted, 2 scales, 3 gives light, 6 steel, 7 stone, 8 the back wall, 9 the floor, 10 wood. The light comes from the fluid's picture, blurred.
 precision highp float;
 varying vec3 v_world;
 varying vec3 v_normal;
@@ -49,6 +49,16 @@ void main()
         n = normalize(n + vec3(f.x, 0.0, f.y) * 0.5);
         shine = 0.5;
         tight = 18.0;
+    }
+    if (kind == 10.0)
+    {
+        // boards with grain; the number turns them
+        vec2 q = v_kind.y > 1.5 ? vec2(v_local.y, v_local.z + v_local.x) : (v_kind.y > 0.5 ? vec2(v_local.z, v_local.x + v_local.y) : vec2(v_local.x + v_local.y, v_local.z));
+        float grain = soft(vec2(q.x * 3.0, q.y * 46.0)) * 0.6 + soft(vec2(q.x * 9.0 + 4.0, q.y * 130.0)) * 0.4;
+        paint *= 0.62 + 0.62 * grain;
+        n = normalize(n + vec3(grain - 0.5, 0.0, grain - 0.5) * 0.25);
+        shine = 0.22 * u_tint.r;
+        tight = 14.0;
     }
     if (kind == 6.0) { shine = 1.6; tight = 30.0; paint *= 0.75 + 0.35 * soft(v_local.xz * 9.0); }
     if (kind == 7.0 || kind == 8.0)
@@ -111,7 +121,13 @@ void main()
         }
     }
     if (kind == 3.0) colour = v_colour.rgb * u_glow.w;
-    colour += vec3(1.5, 0.30, 0.05) * u_glow.x * u_glow.x * (0.5 + 0.5 * soft(v_local.zy * 5.0));
+    if (kind != 10.0) colour += vec3(1.5, 0.30, 0.05) * u_glow.x * u_glow.x * (0.5 + 0.5 * soft(v_local.zy * 5.0));
+    // burnt wood glows in its cracks
+    if (kind == 10.0)
+    {
+        vec2 e = abs(fract(vec2(v_local.x + v_local.y + soft(v_local.xz * 7.0) * 0.25, v_local.z + soft(v_local.zx * 7.0) * 0.25) * 5.5) - 0.5);
+        colour += vec3(2.2, 0.55, 0.08) * u_glow.x * smoothstep(0.40, 0.50, max(e.x, e.y)) * (0.5 + 0.5 * soft(v_local.xz * 4.0 + u_glow.z));
+    }
     if (kind == 8.0) colour = mix(colour, vec3(0.42, 0.62, 1.05) * (0.75 + 0.5 * soft(v_world.xz * 0.9)), window);
     gl_FragColor = vec4(colour, 1.0);
 }
